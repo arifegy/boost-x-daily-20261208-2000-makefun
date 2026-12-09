@@ -11,6 +11,7 @@
 // - POSTS.json parses as {"posts": [...]} with 0 to 4 items.
 // - Every item is a canonical post address: https://x.com/Arifegy2/status/<id>.
 // - Every id is distinct, and no id is below the pool floor.
+// - Every post address also appears in POST_TEXTS.md.
 // - .makefun/owner.json names a wallet (base58, 32-44 chars).
 //
 // Outside the grader's container, MAKEFUN_BOT_DIR and MAKEFUN_OUTPUT_DIR
@@ -72,6 +73,18 @@ for (const item of posts) {
   seen.add(id);
   if (BigInt(id) < FLOOR_ID) {
     fail(`post id ${id} is below the pool floor ${FLOOR_ID}`);
+  }
+}
+
+let postTexts: string;
+try {
+  postTexts = readFileSync(join(BOT_DIR, 'POST_TEXTS.md'), 'utf8');
+} catch (err) {
+  fail(`POST_TEXTS.md could not be read from ${BOT_DIR}: ${(err as Error).message}`);
+}
+for (const item of posts) {
+  if (!postTexts.includes(item as string)) {
+    fail(`post ${item} is listed in POSTS.json but missing from POST_TEXTS.md`);
   }
 }
 
